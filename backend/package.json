@@ -1,0 +1,23 @@
+{
+  "name": "siga-lmd-backend",
+  "version": "1.0.0",
+  "description": "Backend SOA Node.js / Express REST API & SOAP Service pour la plateforme académique SIGA LMD avec persistance MongoDB",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "soap": "^1.1.8"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "ACADÉMIA — Plateforme de gestion académique LMD",
+  "description": "Manage student records, courses, grades, academic deliberations, transcripts, and grade appeals in one LMD academic platform.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

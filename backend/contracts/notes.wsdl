@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="NotesService"
+    targetNamespace="http://univ.edu/services/notes"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://univ.edu/services/notes"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <types>
+        <xsd:schema targetNamespace="http://univ.edu/services/notes">
+            <xsd:complexType name="GradeType">
+                <xsd:sequence>
+                    <xsd:element name="_id" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="studentMatricule" type="xsd:string"/>
+                    <xsd:element name="subjectCode" type="xsd:string"/>
+                    <xsd:element name="evalType" type="xsd:string"/>
+                    <xsd:element name="valeur" type="xsd:float"/>
+                    <xsd:element name="enseignantEmail" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="commentaires" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="createdAt" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="updatedAt" type="xsd:string" minOccurs="0"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <xsd:element name="GetGradesRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="studentMatricule" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="subjectCode" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="evalType" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetGradesResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="grades" type="tns:GradeType" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="RecordGradeRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="studentMatricule" type="xsd:string"/>
+                        <xsd:element name="subjectCode" type="xsd:string"/>
+                        <xsd:element name="evalType" type="xsd:string"/>
+                        <xsd:element name="valeur" type="xsd:float"/>
+                        <xsd:element name="enseignantEmail" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="commentaires" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="RecordGradeResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="error" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="grade" type="tns:GradeType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>
+    </types>
+
+    <message name="GetGradesInput">
+        <part name="parameters" element="tns:GetGradesRequest"/>
+    </message>
+    <message name="GetGradesOutput">
+        <part name="parameters" element="tns:GetGradesResponse"/>
+    </message>
+
+    <message name="RecordGradeInput">
+        <part name="parameters" element="tns:RecordGradeRequest"/>
+    </message>
+    <message name="RecordGradeOutput">
+        <part name="parameters" element="tns:RecordGradeResponse"/>
+    </message>
+
+    <portType name="NotesPortType">
+        <operation name="GetGrades">
+            <input message="tns:GetGradesInput"/>
+            <output message="tns:GetGradesOutput"/>
+        </operation>
+        <operation name="RecordGrade">
+            <input message="tns:RecordGradeInput"/>
+            <output message="tns:RecordGradeOutput"/>
+        </operation>
+    </portType>
+
+    <binding name="NotesBinding" type="tns:NotesPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="GetGrades">
+            <soap:operation soapAction="http://univ.edu/services/notes/GetGrades"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+        <operation name="RecordGrade">
+            <soap:operation soapAction="http://univ.edu/services/notes/RecordGrade"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+    </binding>
+
+    <service name="NotesService">
+        <documentation>Service Web SOAP pour la gestion des évaluations et notes</documentation>
+        <port name="NotesPort" binding="tns:NotesBinding">
+            <soap:address location="http://localhost:5000/soap/notes"/>
+        </port>
+    </service>
+</definitions>

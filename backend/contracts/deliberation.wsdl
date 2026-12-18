@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="DeliberationLMDService"
+    targetNamespace="http://univ.edu/services/deliberation"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://univ.edu/services/deliberation"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <types>
+        <xsd:schema targetNamespace="http://univ.edu/services/deliberation">
+            <!-- Request Message -->
+            <xsd:element name="CalculateDeliberationRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="studentId" type="xsd:string"/>
+                        <xsd:element name="academicYear" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="semester" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- Subject Evaluation Result in Deliberation -->
+            <xsd:complexType name="SubjectResult">
+                <xsd:sequence>
+                    <xsd:element name="subjectCode" type="xsd:string"/>
+                    <xsd:element name="subjectName" type="xsd:string"/>
+                    <xsd:element name="coefficient" type="xsd:float"/>
+                    <xsd:element name="ectsAllocated" type="xsd:int"/>
+                    <xsd:element name="average" type="xsd:float"/>
+                    <xsd:element name="isCapitalized" type="xsd:boolean"/>
+                    <xsd:element name="ectsEarned" type="xsd:int"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Deliberation Response -->
+            <xsd:element name="CalculateDeliberationResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="studentId" type="xsd:string"/>
+                        <xsd:element name="studentName" type="xsd:string"/>
+                        <xsd:element name="gpa" type="xsd:float"/>
+                        <xsd:element name="totalEctsEarned" type="xsd:int"/>
+                        <xsd:element name="academicStanding" type="xsd:string"/>
+                        <xsd:element name="honors" type="xsd:string"/>
+                        <xsd:element name="subjectResults" type="tns:SubjectResult" minOccurs="0" maxOccurs="unbounded"/>
+                        <xsd:element name="deliberatedAt" type="xsd:dateTime"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>
+    </types>
+
+    <message name="CalculateDeliberationInput">
+        <part name="parameters" element="tns:CalculateDeliberationRequest"/>
+    </message>
+
+    <message name="CalculateDeliberationOutput">
+        <part name="parameters" element="tns:CalculateDeliberationResponse"/>
+    </message>
+
+    <portType name="DeliberationPortType">
+        <operation name="CalculateDeliberation">
+            <documentation>Exécute le calcul officiel de délibération LMD (Moyenne pondérée, 45/60 crédits ECTS, mentions et statuts d'admission)</documentation>
+            <input message="tns:CalculateDeliberationInput"/>
+            <output message="tns:CalculateDeliberationOutput"/>
+        </operation>
+    </portType>
+
+    <binding name="DeliberationBinding" type="tns:DeliberationPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="CalculateDeliberation">
+            <soap:operation soapAction="http://univ.edu/services/deliberation/CalculateDeliberation"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+    </binding>
+
+    <service name="DeliberationLMDService">
+        <documentation>Service Web SOAP officiel pour le moteur de délibération LMD</documentation>
+        <port name="DeliberationPort" binding="tns:DeliberationBinding">
+            <soap:address location="http://localhost:5000/soap/deliberation"/>
+        </port>
+    </service>
+</definitions>

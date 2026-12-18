@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="ReclamationsService"
+    targetNamespace="http://univ.edu/services/reclamations"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://univ.edu/services/reclamations"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <types>
+        <xsd:schema targetNamespace="http://univ.edu/services/reclamations">
+            <xsd:complexType name="ClaimType">
+                <xsd:sequence>
+                    <xsd:element name="_id" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="claimId" type="xsd:string"/>
+                    <xsd:element name="studentMatricule" type="xsd:string"/>
+                    <xsd:element name="studentName" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="subjectCode" type="xsd:string"/>
+                    <xsd:element name="evalType" type="xsd:string"/>
+                    <xsd:element name="currentScore" type="xsd:float"/>
+                    <xsd:element name="justification" type="xsd:string"/>
+                    <xsd:element name="pieceJointe" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="status" type="xsd:string"/>
+                    <xsd:element name="decisionNote" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="reviewedBy" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="reviewedAt" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="createdAt" type="xsd:string" minOccurs="0"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <xsd:element name="GetClaimsRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="status" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="studentMatricule" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetClaimsResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="claims" type="tns:ClaimType" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="CreateClaimRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="claimId" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="studentMatricule" type="xsd:string"/>
+                        <xsd:element name="studentName" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="subjectCode" type="xsd:string"/>
+                        <xsd:element name="evalType" type="xsd:string"/>
+                        <xsd:element name="currentScore" type="xsd:float"/>
+                        <xsd:element name="justification" type="xsd:string"/>
+                        <xsd:element name="pieceJointe" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="CreateClaimResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="error" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="statusCode" type="xsd:int" minOccurs="0"/>
+                        <xsd:element name="claim" type="tns:ClaimType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="ResolveClaimRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="claimId" type="xsd:string"/>
+                        <xsd:element name="status" type="xsd:string"/>
+                        <xsd:element name="decisionNote" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="reviewerEmail" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="rectifiedScore" type="xsd:float" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="ResolveClaimResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="error" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="claim" type="tns:ClaimType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>
+    </types>
+
+    <message name="GetClaimsInput">
+        <part name="parameters" element="tns:GetClaimsRequest"/>
+    </message>
+    <message name="GetClaimsOutput">
+        <part name="parameters" element="tns:GetClaimsResponse"/>
+    </message>
+
+    <message name="CreateClaimInput">
+        <part name="parameters" element="tns:CreateClaimRequest"/>
+    </message>
+    <message name="CreateClaimOutput">
+        <part name="parameters" element="tns:CreateClaimResponse"/>
+    </message>
+
+    <message name="ResolveClaimInput">
+        <part name="parameters" element="tns:ResolveClaimRequest"/>
+    </message>
+    <message name="ResolveClaimOutput">
+        <part name="parameters" element="tns:ResolveClaimResponse"/>
+    </message>
+
+    <portType name="ReclamationsPortType">
+        <operation name="GetClaims">
+            <input message="tns:GetClaimsInput"/>
+            <output message="tns:GetClaimsOutput"/>
+        </operation>
+        <operation name="CreateClaim">
+            <input message="tns:CreateClaimInput"/>
+            <output message="tns:CreateClaimOutput"/>
+        </operation>
+        <operation name="ResolveClaim">
+            <input message="tns:ResolveClaimInput"/>
+            <output message="tns:ResolveClaimOutput"/>
+        </operation>
+    </portType>
+
+    <binding name="ReclamationsBinding" type="tns:ReclamationsPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="GetClaims">
+            <soap:operation soapAction="http://univ.edu/services/reclamations/GetClaims"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+        <operation name="CreateClaim">
+            <soap:operation soapAction="http://univ.edu/services/reclamations/CreateClaim"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+        <operation name="ResolveClaim">
+            <soap:operation soapAction="http://univ.edu/services/reclamations/ResolveClaim"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+    </binding>
+
+    <service name="ReclamationsService">
+        <documentation>Service Web SOAP pour la gestion des réclamations sur notes</documentation>
+        <port name="ReclamationsPort" binding="tns:ReclamationsBinding">
+            <soap:address location="http://localhost:5000/soap/reclamations"/>
+        </port>
+    </service>
+</definitions>

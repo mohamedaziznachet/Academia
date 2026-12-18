@@ -1,0 +1,9 @@
+export { authService } from "./auth.service.js";
+export { studentService } from "./student.service.js";
+export { subjectService } from "./subject.service.js";
+export { gradeService } from "./grade.service.js";
+export { claimService } from "./claim.service.js";
+export { deliberationService } from "./deliberation.service.js";
+export { registrationService } from "./registration.service.js";
+export { teacherService } from "./teacher.service.js";
+export { soapService } from "./soap.service.js";

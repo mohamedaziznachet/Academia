@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="InscriptionsService"
+    targetNamespace="http://univ.edu/services/inscriptions"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://univ.edu/services/inscriptions"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <types>
+        <xsd:schema targetNamespace="http://univ.edu/services/inscriptions">
+            <xsd:complexType name="RegistrationRequestType">
+                <xsd:sequence>
+                    <xsd:element name="_id" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="requestId" type="xsd:string"/>
+                    <xsd:element name="role" type="xsd:string"/>
+                    <xsd:element name="nom" type="xsd:string"/>
+                    <xsd:element name="prenom" type="xsd:string"/>
+                    <xsd:element name="email" type="xsd:string"/>
+                    <xsd:element name="classe" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="filiere" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="departement" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="specialite" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="status" type="xsd:string"/>
+                    <xsd:element name="decisionNote" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="assignedMatricule" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="createdAt" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="updatedAt" type="xsd:string" minOccurs="0"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <xsd:element name="GetRegistrationRequestsRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="status" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetRegistrationRequestsResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="requests" type="tns:RegistrationRequestType" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="CreateRegistrationRequestRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="role" type="xsd:string"/>
+                        <xsd:element name="nom" type="xsd:string"/>
+                        <xsd:element name="prenom" type="xsd:string"/>
+                        <xsd:element name="email" type="xsd:string"/>
+                        <xsd:element name="password" type="xsd:string"/>
+                        <xsd:element name="classe" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="filiere" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="departement" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="specialite" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="CreateRegistrationRequestResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="error" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="request" type="tns:RegistrationRequestType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="ResolveRegistrationRequestRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="requestId" type="xsd:string"/>
+                        <xsd:element name="status" type="xsd:string"/>
+                        <xsd:element name="decisionNote" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="ResolveRegistrationRequestResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="error" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="request" type="tns:RegistrationRequestType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>
+    </types>
+
+    <message name="GetRegistrationRequestsInput">
+        <part name="parameters" element="tns:GetRegistrationRequestsRequest"/>
+    </message>
+    <message name="GetRegistrationRequestsOutput">
+        <part name="parameters" element="tns:GetRegistrationRequestsResponse"/>
+    </message>
+
+    <message name="CreateRegistrationRequestInput">
+        <part name="parameters" element="tns:CreateRegistrationRequestRequest"/>
+    </message>
+    <message name="CreateRegistrationRequestOutput">
+        <part name="parameters" element="tns:CreateRegistrationRequestResponse"/>
+    </message>
+
+    <message name="ResolveRegistrationRequestInput">
+        <part name="parameters" element="tns:ResolveRegistrationRequestRequest"/>
+    </message>
+    <message name="ResolveRegistrationRequestOutput">
+        <part name="parameters" element="tns:ResolveRegistrationRequestResponse"/>
+    </message>
+
+    <portType name="InscriptionsPortType">
+        <operation name="GetRegistrationRequests">
+            <input message="tns:GetRegistrationRequestsInput"/>
+            <output message="tns:GetRegistrationRequestsOutput"/>
+        </operation>
+        <operation name="CreateRegistrationRequest">
+            <input message="tns:CreateRegistrationRequestInput"/>
+            <output message="tns:CreateRegistrationRequestOutput"/>
+        </operation>
+        <operation name="ResolveRegistrationRequest">
+            <input message="tns:ResolveRegistrationRequestInput"/>
+            <output message="tns:ResolveRegistrationRequestOutput"/>
+        </operation>
+    </portType>
+
+    <binding name="InscriptionsBinding" type="tns:InscriptionsPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="GetRegistrationRequests">
+            <soap:operation soapAction="http://univ.edu/services/inscriptions/GetRegistrationRequests"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+        <operation name="CreateRegistrationRequest">
+            <soap:operation soapAction="http://univ.edu/services/inscriptions/CreateRegistrationRequest"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+        <operation name="ResolveRegistrationRequest">
+            <soap:operation soapAction="http://univ.edu/services/inscriptions/ResolveRegistrationRequest"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+    </binding>
+
+    <service name="InscriptionsService">
+        <documentation>Service Web SOAP pour la gestion des demandes d'inscription</documentation>
+        <port name="InscriptionsPort" binding="tns:InscriptionsBinding">
+            <soap:address location="http://localhost:5000/soap/inscriptions"/>
+        </port>
+    </service>
+</definitions>

@@ -1,0 +1,188 @@
+{
+  "info": {
+    "_postman_id": "siga-lmd-test-suite",
+    "name": "SIGA LMD - Suite Complète de Tests Postman (REST & Erreurs HTTP)",
+    "description": "Collection de tests automatisés pour la plateforme académique SIGA (Système LMD) couvrant les codes 200, 201, 400, 404, 409.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentification",
+      "item": [
+        {
+          "name": "POST /auth/login (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin.scolarite@univ.edu\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "http://localhost:5000/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "POST /auth/login - Erreur (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\"\n}"
+            },
+            "url": "http://localhost:5000/api/v1/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Service Étudiants",
+      "item": [
+        {
+          "name": "GET /etudiants (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:5000/api/v1/etudiants?onlyActive=true&page=1&limit=10"
+          }
+        },
+        {
+          "name": "POST /etudiants - Création Nominale (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricule\": \"L3-24099\",\n  \"nom\": \"Meziani\",\n  \"prenom\": \"Yasmine\",\n  \"email\": \"yasmine.meziani@univ.edu\",\n  \"classe\": \"L3 Informatique A\",\n  \"filiere\": \"Informatique\"\n}"
+            },
+            "url": "http://localhost:5000/api/v1/etudiants"
+          }
+        },
+        {
+          "name": "POST /etudiants - Doublon Email (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricule\": \"L3-99999\",\n  \"nom\": \"Doublon\",\n  \"prenom\": \"Test\",\n  \"email\": \"sofia.benali@univ.edu\",\n  \"classe\": \"L3 Informatique A\"\n}"
+            },
+            "url": "http://localhost:5000/api/v1/etudiants"
+          }
+        },
+        {
+          "name": "DELETE /etudiants/:id - Soft Delete (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:5000/api/v1/etudiants/L3-24099"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Service Matières",
+      "item": [
+        {
+          "name": "GET /matieres (200 OK)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:5000/api/v1/matieres"
+          }
+        },
+        {
+          "name": "POST /matieres (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"INF308\",\n  \"intitule\": \"Génie Logiciel Avancé\",\n  \"coefficient\": 2.5,\n  \"ects\": 5,\n  \"enseignant\": \"Dr. Nadia Ferhat\",\n  \"hasTP\": true\n}"
+            },
+            "url": "http://localhost:5000/api/v1/matieres"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Service Notes & Contrôles d'Intégrité",
+      "item": [
+        {
+          "name": "POST /notes - Saisie Valide (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantId\": \"L3-24017\",\n  \"matiereCode\": \"INF301\",\n  \"typeEpreuve\": \"Examen\",\n  \"valeur\": 16.5\n}"
+            },
+            "url": "http://localhost:5000/api/v1/notes"
+          }
+        },
+        {
+          "name": "POST /notes - Hors Barème > 20 (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantId\": \"L3-24017\",\n  \"matiereCode\": \"INF301\",\n  \"typeEpreuve\": \"DS\",\n  \"valeur\": 24.0\n}"
+            },
+            "url": "http://localhost:5000/api/v1/notes"
+          }
+        },
+        {
+          "name": "POST /notes - Étudiant Inexistant (404 Not Found)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantId\": \"INEXISTANT\",\n  \"matiereCode\": \"INF301\",\n  \"typeEpreuve\": \"DS\",\n  \"valeur\": 12.0\n}"
+            },
+            "url": "http://localhost:5000/api/v1/notes"
+          }
+        },
+        {
+          "name": "POST /notes - Doublon d'Épreuve (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantId\": \"L3-24017\",\n  \"matiereCode\": \"INF301\",\n  \"typeEpreuve\": \"Examen\",\n  \"valeur\": 14.0\n}"
+            },
+            "url": "http://localhost:5000/api/v1/notes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Service Réclamations",
+      "item": [
+        {
+          "name": "POST /reclamations - Dépôt Étudiant (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantId\": \"L3-24017\",\n  \"matiereCode\": \"INF304\",\n  \"evalType\": \"DS\",\n  \"claimedScore\": 14.0,\n  \"justification\": \"Omission de la question 2 sur la copie d'examen.\"\n}"
+            },
+            "url": "http://localhost:5000/api/v1/reclamations"
+          }
+        },
+        {
+          "name": "PATCH /reclamations/:id/decision - Accepter & Rectifier (200 OK)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"accept\",\n  \"nouvelleNote\": 14.0\n}"
+            },
+            "url": "http://localhost:5000/api/v1/reclamations/REC-001/decision"
+          }
+        }
+      ]
+    }
+  ]
+}

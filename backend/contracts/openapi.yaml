@@ -1,0 +1,276 @@
+openapi: 3.0.3
+info:
+  title: Plateforme SOA SIGA - Gestion des Étudiants et Délibérations LMD
+  version: 1.0.0
+  description: >
+    API REST officielle pour la gestion administrative des étudiants, du catalogue pédagogique,
+    de la saisie sécurisée des notes et de l'instruction des réclamations dans le système LMD.
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Serveur de Développement Local
+
+paths:
+  /auth/login:
+    post:
+      summary: Authentification utilisateur et émission de JWT
+      tags: [Authentification]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: admin.scolarite@univ.edu
+                password:
+                  type: string
+                  example: password123
+      responses:
+        "200":
+          description: Connexion réussie, jeton JWT retourné
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  token: { type: string, example: "eyJhbGciOiJIUzI1NiIsIn..." }
+                  user:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      name: { type: string }
+                      role: { type: string, enum: [Administration, Enseignant, Étudiant] }
+        "401":
+          description: Identifiants invalides (email ou mot de passe incorrect)
+
+  /etudiants:
+    get:
+      summary: Consulter la liste paginée des étudiants actifs avec filtres
+      tags: [Étudiants]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 25 }
+        - name: classe
+          in: query
+          schema: { type: string }
+        - name: onlyActive
+          in: query
+          schema: { type: boolean, default: true }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Liste des étudiants retournée avec succès
+    post:
+      summary: Ajouter un nouvel étudiant (Vérification d'unicité de l'email)
+      tags: [Étudiants]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nom, prenom, email, classe, filiere]
+              properties:
+                matricule: { type: string, example: "L3-24090" }
+                nom: { type: string, example: "Benali" }
+                prenom: { type: string, example: "Sofia" }
+                email: { type: string, format: email, example: "sofia.benali@univ.edu" }
+                classe: { type: string, example: "L3 Informatique A" }
+                filiere: { type: string, example: "Informatique" }
+                dateNaissance: { type: string, format: date, example: "2003-08-14" }
+      responses:
+        "201":
+          description: Étudiant créé avec succès
+        "400":
+          description: Champs obligatoires manquants ou format d'email syntaxiquement invalide
+        "409":
+          description: Conflit - Adresse e-mail ou matricule déjà existant
+
+  /etudiants/{id}:
+    get:
+      summary: Consulter le dossier complet d'un étudiant par identifiant
+      tags: [Étudiants]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Dossier étudiant trouvé
+        "404":
+          description: Étudiant introuvable
+    put:
+      summary: Mettre à jour les informations d'un étudiant
+      tags: [Étudiants]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Mise à jour réussie
+        "404":
+          description: Étudiant introuvable
+    delete:
+      summary: Suppression logique (soft delete) d'un étudiant (is_active = false)
+      tags: [Étudiants]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Étudiant archivé (suppression logique effectuée)
+        "404":
+          description: Étudiant non trouvé
+
+  /matieres:
+    get:
+      summary: Consulter la liste exhaustive des matières du catalogue
+      tags: [Matières]
+      responses:
+        "200":
+          description: Liste des matières
+    post:
+      summary: Ajouter une nouvelle matière au catalogue
+      tags: [Matières]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, intitule, coefficient, ects, enseignant]
+              properties:
+                code: { type: string, example: "INF301" }
+                intitule: { type: string, example: "Bases de données avancées" }
+                coefficient: { type: number, minimum: 1.0, example: 3.0 }
+                ects: { type: integer, minimum: 1, maximum: 30, example: 6 }
+                enseignant: { type: string, example: "Pr. Samir Boudia" }
+                hasTP: { type: boolean, example: true }
+      responses:
+        "201":
+          description: Matière créée
+        "400":
+          description: Données invalides (coefficient < 1.0 ou ECTS hors limites)
+        "409":
+          description: Conflit - Code matière déjà existant
+
+  /notes:
+    get:
+      summary: Consulter les notes filtrées par étudiant ou par matière
+      tags: [Notes]
+      parameters:
+        - name: etudiantId
+          in: query
+          schema: { type: string }
+        - name: matiereCode
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Notes retournées
+    post:
+      summary: Saisir une note (Contrôle d'intervalle [0, 20] & unicité de l'épreuve)
+      tags: [Notes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [etudiantId, matiereCode, typeEpreuve, valeur]
+              properties:
+                etudiantId: { type: string, example: "L3-24017" }
+                matiereCode: { type: string, example: "INF301" }
+                typeEpreuve: { type: string, enum: [DS, Examen, TP], example: "Examen" }
+                valeur: { type: number, minimum: 0, maximum: 20, example: 15.5 }
+      responses:
+        "201":
+          description: Note enregistrée avec succès
+        "400":
+          description: Note hors de l'intervalle [0, 20] (Bad Request)
+        "404":
+          description: Étudiant ou matière inexistante ou inactive (Not Found)
+        "409":
+          description: Doublon détecté - Épreuve déjà notée pour cet étudiant (Conflict)
+
+  /reclamations:
+    get:
+      summary: Lister les réclamations selon leur statut
+      tags: [Réclamations]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [PENDING, UNDER_REVIEW, APPROVED, REJECTED] }
+      responses:
+        "200":
+          description: Liste des réclamations
+    post:
+      summary: Déposer une réclamation de note par l'étudiant
+      tags: [Réclamations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [etudiantId, matiereCode, evalType, justification]
+              properties:
+                etudiantId: { type: string, example: "L3-24017" }
+                matiereCode: { type: string, example: "INF304" }
+                evalType: { type: string, enum: [DS, Examen, TP], example: "DS" }
+                claimedScore: { type: number, example: 13.0 }
+                justification: { type: string, example: "Erreur de sommation sur ma copie." }
+                pieceJointe: { type: string, example: "copie_ds.pdf" }
+      responses:
+        "201":
+          description: Réclamation enregistrée (Statut PENDING)
+
+  /reclamations/{id}/decision:
+    patch:
+      summary: Traiter une réclamation (Accepter avec rectification ou Rejeter avec motif)
+      tags: [Réclamations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [accept, reject], example: "accept" }
+                nouvelleNote: { type: number, minimum: 0, maximum: 20, example: 13.5 }
+                motifRejet: { type: string, example: "Barème vérifié conforme par l'enseignant." }
+      responses:
+        "200":
+          description: Décision enregistrée, note rectifiée et délibération LMD recalculée
+        "400":
+          description: Paramètres manquants (nouvelle note invalide ou motif de rejet absent)
+        "404":
+          description: Réclamation non trouvée
